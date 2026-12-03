@@ -2,18 +2,21 @@ module github.com/antonybholmes/go-wgs
 
 go 1.27.4
 
+replace github.com/antonybholmes/go-users => ../go-users
+
+replace github.com/antonybholmes/go-web => ../go-web
+
 replace github.com/antonybholmes/go-dna => ../go-dna
 
 replace github.com/antonybholmes/go-genome => ../go-genome
 
 replace github.com/antonybholmes/go-sys => ../go-sys
 
-replace github.com/antonybholmes/go-web => ../go-web
-
 require (
 	github.com/antonybholmes/go-dna v0.0.0-20261125164438-59eb2d2bd11a
 	github.com/antonybholmes/go-genome v0.0.0-00010101000000-000000000000
 	github.com/antonybholmes/go-sys v0.0.0-20261125190505-97db34456435
+	github.com/antonybholmes/go-users v0.0.0-00010101000000-000000000000
 	github.com/antonybholmes/go-web v0.0.0-20261125201634-c2044c639158
 	github.com/gin-gonic/gin v1.12.0
 )
@@ -25,17 +28,17 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
-	github.com/gin-contrib/sessions v1.0.2 // indirect
+	github.com/gin-contrib/sessions v1.1.4 // indirect
 	github.com/gin-contrib/sse v1.2.1 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/gorilla/context v1.1.2 // indirect
 	github.com/gorilla/securecookie v1.1.2 // indirect
-	github.com/gorilla/sessions v1.2.2 // indirect
+	github.com/gorilla/sessions v1.4.0 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect

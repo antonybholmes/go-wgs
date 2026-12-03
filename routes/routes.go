@@ -8,9 +8,9 @@ import (
 	"github.com/antonybholmes/go-wgs/wgsdb"
 
 	"github.com/antonybholmes/go-genome"
+	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
-	"github.com/antonybholmes/go-web/auth/token"
-	"github.com/antonybholmes/go-web/middleware"
 	"github.com/antonybholmes/go-wgs"
 
 	"github.com/gin-gonic/gin"
@@ -28,17 +28,15 @@ type (
 	}
 
 	PileupResp struct {
-		Location *dna.Location `json:"location"`
-		//Info      []*mutations.MutationDBInfo `json:"info"`
-		Samples   int              `json:"samples"`
+		Location  *dna.Location    `json:"location"`
 		Mutations [][]*wgs.Variant `json:"mutations"`
+		Samples   int              `json:"samples"`
 	}
 
 	MafResp struct {
-		Location *dna.Location `json:"location"`
-		//Info      []*mutations.MutationDB `json:"info"`
-		Samples   int        `json:"samples"`
-		Mutations [][]string `json:"mutations"`
+		Location  *dna.Location `json:"location"`
+		Mutations [][]string    `json:"mutations"`
+		Samples   int           `json:"samples"`
 	}
 )
 
