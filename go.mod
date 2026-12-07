@@ -13,15 +13,16 @@ replace github.com/antonybholmes/go-genome => ../go-genome
 replace github.com/antonybholmes/go-sys => ../go-sys
 
 require (
-	github.com/antonybholmes/go-dna v0.0.0-20261125164438-59eb2d2bd11a
+	github.com/antonybholmes/go-dna v0.0.0-20261129060355-a2aed740261e
 	github.com/antonybholmes/go-genome v0.0.0-00010101000000-000000000000
-	github.com/antonybholmes/go-sys v0.0.0-20261125190505-97db34456435
-	github.com/antonybholmes/go-users v0.0.0-00010101000000-000000000000
-	github.com/antonybholmes/go-web v0.0.0-20261125201634-c2044c639158
+	github.com/antonybholmes/go-sys v0.0.0-20261206224317-819a030439bd
+	github.com/antonybholmes/go-users v0.0.0-20261206021821-8375f88c8dc3
+	github.com/antonybholmes/go-web v0.0.0-20261207000443-76aa8e19c83a
 	github.com/gin-gonic/gin v1.12.0
 )
 
 require (
+	github.com/MicahParks/jwkset v0.12.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.15.5 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
@@ -57,15 +58,17 @@ require (
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	github.com/vmihailenco/msgpack/v5 v5.4.1 // indirect
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
-	github.com/xyproto/randomstring v1.2.0 // indirect
+	github.com/xyproto/randomstring v1.2.1 // indirect
 	go.mongodb.org/mongo-driver/v2 v2.10.1 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/arch v0.33.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/exp v0.0.0-20261128033645-f63ec7c7eed0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/exp v0.0.0-20261206190424-7640f1e0f9bf // indirect
 	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
 )
