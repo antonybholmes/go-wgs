@@ -13,18 +13,18 @@ replace github.com/antonybholmes/go-genome => ../go-genome
 replace github.com/antonybholmes/go-sys => ../go-sys
 
 require (
-	github.com/antonybholmes/go-dna v0.0.0-20261129060355-a2aed740261e
+	github.com/antonybholmes/go-dna v0.0.0-20261207185636-ac57d944b301
 	github.com/antonybholmes/go-genome v0.0.0-00010101000000-000000000000
-	github.com/antonybholmes/go-sys v0.0.0-20261206224317-819a030439bd
-	github.com/antonybholmes/go-users v0.0.0-20261206021821-8375f88c8dc3
-	github.com/antonybholmes/go-web v0.0.0-20261207000443-76aa8e19c83a
+	github.com/antonybholmes/go-sys v0.0.0-20261208025225-a63b5efa6c77
+	github.com/antonybholmes/go-users v0.0.0-20261208025216-1be29d41d53c
+	github.com/antonybholmes/go-web v0.0.0-20261207222455-22530a9e61c3
 	github.com/gin-gonic/gin v1.12.0
 )
 
 require (
 	github.com/MicahParks/jwkset v0.12.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
-	github.com/bytedance/sonic v1.15.5 // indirect
+	github.com/bytedance/sonic v1.16.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
@@ -40,6 +40,10 @@ require (
 	github.com/gorilla/context v1.1.2 // indirect
 	github.com/gorilla/securecookie v1.1.2 // indirect
 	github.com/gorilla/sessions v1.4.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/pgx/v5 v5.13.0 // indirect
+	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/joho/godotenv v1.5.1 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
