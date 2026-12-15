@@ -10,8 +10,8 @@ import (
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-users/token"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
+	webquery "github.com/antonybholmes/go-web/query"
 )
 
 type (
@@ -389,7 +389,7 @@ func (wdb *WGSDB) Datasets(assembly string, isAdmin bool, permissions []string) 
 		mapDatasetInfo[datasetId] = DatasetStats{Id: datasetId, Samples: samples, Variants: variants}
 	}
 
-	assembly, err = web.FormatParam(assembly)
+	assembly, err = webquery.ValidateLowerCaseValue(assembly)
 	if err != nil {
 		return nil, err
 	}
