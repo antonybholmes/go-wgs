@@ -9,7 +9,7 @@ import (
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-users/token"
+	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 )
@@ -594,7 +594,7 @@ func (wdb *WGSDB) MAF(assembly string,
 	location *dna.Location,
 	datasetIds []string,
 	isAdmin bool,
-	user *token.AuthUserJwtClaims) (*MAFResults, error) {
+	user *users.AuthUserJWTClaims) (*MAFResults, error) {
 
 	namedArgs := []any{}
 

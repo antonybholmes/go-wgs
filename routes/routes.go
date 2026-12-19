@@ -4,12 +4,12 @@ import (
 	"errors"
 
 	"github.com/antonybholmes/go-dna"
+	"github.com/antonybholmes/go-genome"
 	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-users"
+	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-wgs/wgsdb"
 
-	"github.com/antonybholmes/go-genome"
-	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-wgs"
 
@@ -60,7 +60,7 @@ func ParseParamsFromPost(c *gin.Context) (*MutationParams, error) {
 }
 
 func VariantDatasetsRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *token.AuthUserJwtClaims) {
+	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -94,7 +94,7 @@ func VariantsRoute(c *gin.Context) {
 }
 
 func searchRoute(c *gin.Context, mode string) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *token.AuthUserJwtClaims) {
+	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 
 		log.Debug().Msgf("search route called with mode %v", c.Params)
 
@@ -160,7 +160,7 @@ func searchRoute(c *gin.Context, mode string) {
 }
 
 func MAFRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *token.AuthUserJwtClaims) {
+	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		assembly := c.Query("assembly")
 
 		params, err := ParseParamsFromPost(c)
