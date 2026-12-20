@@ -10,6 +10,7 @@ import (
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-users"
+	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 )
@@ -359,7 +360,7 @@ func NewWGSDB(file string) *WGSDB {
 // 	return mdb.dir
 // }
 
-func (wdb *WGSDB) Datasets(assembly string, isAdmin bool, permissions []string) ([]*Dataset, error) {
+func (wdb *WGSDB) Datasets(assembly string, isAdmin bool, permissions []web.Permission) ([]*Dataset, error) {
 	// determine size of all datasets
 
 	rows, err := wdb.db.Query(DatasetSamplesAndVariantsSql)
@@ -468,7 +469,7 @@ func (wdb *WGSDB) Search(assembly string,
 	location *dna.Location,
 	datasetIds []string,
 	isAdmin bool,
-	permissions []string) ([]*Variant, error) {
+	permissions []web.Permission) ([]*Variant, error) {
 
 	namedArgs := []any{
 		sql.Named("chr", location.Chr()),
