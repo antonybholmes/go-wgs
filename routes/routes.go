@@ -60,7 +60,7 @@ func ParseParamsFromPost(c *gin.Context) (*MutationParams, error) {
 }
 
 func VariantDatasetsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -94,7 +94,7 @@ func VariantsRoute(c *gin.Context) {
 }
 
 func searchRoute(c *gin.Context, mode string) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
 		log.Debug().Msgf("search route called with mode %v", c.Params)
 
@@ -160,7 +160,7 @@ func searchRoute(c *gin.Context, mode string) {
 }
 
 func MAFRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 		assembly := c.Query("assembly")
 
 		params, err := ParseParamsFromPost(c)
