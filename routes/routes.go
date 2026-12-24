@@ -8,7 +8,7 @@ import (
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-wgs/wgsdb"
+	"github.com/antonybholmes/go-wgs/db"
 
 	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-wgs"
@@ -74,7 +74,7 @@ func VariantDatasetsRoute(c *gin.Context) {
 			return
 		}
 
-		datasets, err := wgsdb.Instance().Datasets(assembly, isAdmin, user.Permissions)
+		datasets, err := db.Datasets(assembly, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
@@ -123,7 +123,7 @@ func searchRoute(c *gin.Context, mode string) {
 
 		location := params.Locations[0]
 
-		variants, err := wgsdb.Instance().Search(assembly,
+		variants, err := db.Search(assembly,
 			location,
 			params.Datasets,
 			isAdmin,
@@ -172,7 +172,7 @@ func MAFRoute(c *gin.Context) {
 
 		location := params.Locations[0]
 
-		mafResults, err := wgsdb.Instance().MAF(assembly,
+		mafResults, err := db.MAF(assembly,
 			location,
 			params.Datasets,
 			isAdmin,
