@@ -201,10 +201,8 @@ func Init(file string) {
 }
 
 func NewWGSDB(file string) *WGSDB {
-
-	db := sys.Must(sql.Open(db.Sqlite3DB, file+db.SqliteDSN))
-
-	return &WGSDB{file: file, db: db}
+	return &WGSDB{file: file,
+		db: sys.Must(sql.Open(db.Sqlite3DB, file+db.SqliteDSN))}
 }
 
 // func (mdb *WGSDB) Dir() string {
@@ -232,9 +230,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 	var variants int
 
 	for rows.Next() {
-		err := rows.Scan(&datasetId, &samples, &variants)
-
-		if err != nil {
+		if err := rows.Scan(&datasetId, &samples, &variants); err != nil {
 			return nil, err //fmt.Errorf("there was an error with the database records")
 		}
 
@@ -271,7 +267,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 		var dataset wgs.Dataset
 		var sample wgs.Sample
 
-		err := rows.Scan(&dataset.Id,
+		if err := rows.Scan(&dataset.Id,
 			&dataset.PublicId,
 			&dataset.Genome,
 			&dataset.Assembly,
@@ -284,9 +280,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 			&sample.COO,
 			&sample.LymphgenClass,
 			&sample.PairedNormalDna,
-		)
-
-		if err != nil {
+		); err != nil {
 			return nil, err //fmt.Errorf("there was an error with the database records")
 		}
 
@@ -348,28 +342,6 @@ func Search(assembly string,
 
 	results := make([]*wgs.Variant, 0, 100)
 
-	//var currentDatasetResults *DatasetResults
-
-	//v.id as variant_id,
-	// c.name AS chr,
-	// v.start,
-	// v.end,
-	// v.ref,
-	// v.tum,
-	// v.hgvs_c,
-	// v.hgvs_p,
-	// v.consequence,
-	// vt.name AS variant_type,
-	// COALESCE(g.gene_symbol, '') AS gene_symbol,
-	// d.id AS dataset_id,
-	// d.name AS dataset,
-	// s.id as sample_id,
-	// s.name AS sample,
-	// sv.t_depth - sv.t_alt_count AS ref_count,
-	// sv.t_alt_count,
-	// sv.t_depth,
-	// sv.vaf
-
 	var currentVariant *wgs.Variant = nil
 
 	var dataset string
@@ -377,7 +349,7 @@ func Search(assembly string,
 	for rows.Next() {
 		var variant wgs.Variant
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&variant.Id,
 			&variant.Chr,
 			&variant.Start,
@@ -401,11 +373,7 @@ func Search(assembly string,
 			&variant.TAltCount,
 			&variant.TDepth,
 			&variant.Vaf,
-		)
-
-		//log.Debug().Msgf("found mutation %v", mutation)
-
-		if err != nil {
+		); err != nil {
 			return nil, err
 		}
 
@@ -494,16 +462,12 @@ func MAF(assembly string,
 
 	for rows.Next() {
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&sampleId,
 			&variantId,
 			&start,
 			&end,
-		)
-
-		//log.Debug().Msgf("found mutation %v", mutation)
-
-		if err != nil {
+		); err != nil {
 			return nil, err
 		}
 
