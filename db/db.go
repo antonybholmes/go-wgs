@@ -176,16 +176,6 @@ const (
 			<<PERMISSIONS>>
 			AND <<DATASETS>>
 	`
-
-	// FindSampleDatasetsSql = `
-	// 	SELECT DISTINCT
-	// 		d.name
-	// 	FROM samples s
-	// 	JOIN dataset_samples ds ON s.id = ds.sample_id
-	// 	JOIN datasets d ON ds.dataset_id = d.id
-	// 	WHERE
-	// 		s.id = :sample
-	//`
 )
 
 var (
@@ -205,13 +195,7 @@ func NewWGSDB(file string) *WGSDB {
 		db: sys.Must(sql.Open(db.Sqlite3DB, file+db.SqliteDSN))}
 }
 
-// func (mdb *WGSDB) Dir() string {
-// 	return mdb.dir
-// }
-
 func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Dataset, error) {
-	// determine size of all datasets
-
 	rows, err := instance.db.Query(DatasetSamplesAndVariantsSql)
 
 	if err != nil {
@@ -253,7 +237,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 	rows, err = instance.db.Query(query, namedArgs...)
 
 	if err != nil {
-		return nil, err //fmt.Errorf("there was an error with the database query")
+		return nil, err
 	}
 
 	defer rows.Close()
@@ -299,11 +283,8 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 		if currentSample == nil || currentSample.PublicId != sample.PublicId {
 			sample.Dataset = dataset.PublicId
 
-			// new sample, init metadata map
-			//sample.Metadata = make(map[string]string)
 			currentSample = &sample
 			currentDataset.Samples = append(currentDataset.Samples, currentSample)
-			//currentDataset.Samples = append(currentDataset.Samples, &sample)
 		}
 	}
 
@@ -331,10 +312,7 @@ func Search(assembly string,
 
 	rows, err := instance.db.Query(query, namedArgs...)
 
-	//log.Debug().Msgf("querying mutations db with %v %s", isAdmin, query)
-
 	if err != nil {
-		//log.Debug().Msgf("error querying mutations db: %s", err)
 		return nil, err
 	}
 
@@ -390,14 +368,6 @@ func Search(assembly string,
 
 		// if same variant, just add dataset to list
 		currentVariant.Datasets = append(currentVariant.Datasets, dataset)
-
-		// since ordered by dataset we can group here
-		// if currentDatasetResults == nil || currentDatasetResults.Dataset != variant.Dataset {
-		// 	// create a new stores for this dataset and set to current
-		// 	currentDatasetResults = &DatasetResults{Dataset: variant.Dataset, Variants: make([]*Variant, 0, 100)}
-		// 	results.DatasetResults = append(results.DatasetResults, currentDatasetResults)
-		// }
-
 	}
 
 	if err := rows.Err(); err != nil {
@@ -426,8 +396,7 @@ func MAF(assembly string,
 	query = MakeInDatasetsSql(query, datasetIds, &namedArgs)
 
 	var samples int
-	err = instance.db.QueryRow(query, namedArgs...).Scan(&samples)
-	if err != nil {
+	if err = instance.db.QueryRow(query, namedArgs...).Scan(&samples); err != nil {
 		return nil, err
 	}
 
@@ -445,7 +414,6 @@ func MAF(assembly string,
 	query = MakeInDatasetsSql(query, datasetIds, &namedArgs)
 
 	rows, err := instance.db.Query(query, namedArgs...)
-
 	if err != nil {
 		return nil, err
 	}
@@ -461,7 +429,6 @@ func MAF(assembly string,
 	mafs := make([]*wgs.MAFLocation, 0, 200)
 
 	for rows.Next() {
-
 		if err := rows.Scan(
 			&sampleId,
 			&variantId,
@@ -496,41 +463,14 @@ func MAF(assembly string,
 		return nil, err
 	}
 
-	results := wgs.MAFResults{Location: location, Datasets: datasetIds, Samples: samples, Alleles: 2 * samples, MAFs: mafs}
+	results := wgs.MAFResults{Location: location,
+		Datasets: datasetIds,
+		Samples:  samples,
+		Alleles:  2 * samples,
+		MAFs:     mafs}
 
 	return &results, nil
 }
-
-// func (wdb *WGSDB) getDatasetsForSample(sample string) ([]string, error) {
-
-// 	namedArgs := []any{
-// 		sql.Named("sample", sample)}
-
-// 	rows, err := wdb.db.Query(FindSampleDatasetsSql, namedArgs...)
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	defer rows.Close()
-
-// 	results := make([]string, 0, 5)
-
-// 	var dataset string
-
-// 	for rows.Next() {
-
-// 		err := rows.Scan(&dataset)
-
-// 		if err != nil {
-// 			return nil, err
-// 		}
-
-// 		results = append(results, dataset)
-// 	}
-
-// 	return results, nil
-// }
 
 func MakeInDatasetsSql(query string, datasetIds []string, namedArgs *[]any) string {
 	inPlaceholders := make([]string, len(datasetIds))

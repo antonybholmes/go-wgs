@@ -44,14 +44,11 @@ func ParseParamsFromPost(c *gin.Context) (*MutationParams, error) {
 
 	var locs ReqMutationParams
 
-	err := c.Bind(&locs)
-
-	if err != nil {
+	if err := c.Bind(&locs); err != nil {
 		return nil, err
 	}
 
 	locations, err := dna.ParseLocations(locs.Locations)
-
 	if err != nil {
 		return nil, err
 	}
@@ -134,8 +131,6 @@ func searchRoute(c *gin.Context, mode string) {
 			return
 		}
 
-		//log.Debug().Msgf("mode %s", mode)
-
 		if mode == "variants" {
 			results := wgs.VariantSearchResults{
 				Location: location,
@@ -186,86 +181,3 @@ func MAFRoute(c *gin.Context) {
 		web.MakeDataResp(c, "", mafResults)
 	})
 }
-
-// func MafRoute(c *gin.Context) {
-// 	 NewValidator(c).Success(func(validator *Validator) {
-// 		assembly := c.Param("assembly")
-
-// 		params, err := ParseParamsFromPost(c)
-
-// 		if err != nil {
-// 			return web.ErrorReq(err)
-// 		}
-
-// 		location := params.Locations[0]
-
-// 		//assembly := c.Param("assembly")
-// 		//name := c.Param("name")
-
-// 		ret := MafResp{Location: location,
-// 			//Info:      make([]*mutations.MutationDBInfo, len(params.Databases)),
-// 			Mutations: make([][]string, location.Len())}
-
-// 		for i := range location.Len() {
-// 			ret.Mutations[i] = make([]string, 0, 10)
-// 		}
-
-// 		sampleMap := make([]map[int]struct{}, location.Len())
-
-// 		for i := range location.Len() {
-// 			sampleMap[i] = make(map[int]struct{})
-// 		}
-
-// 		for _, id := range params.Datasets {
-// 			dataset, err := mutationdbcache.GetDataset(assembly, id)
-
-// 			if err != nil {
-// 				return web.ErrorReq(err)
-// 			}
-
-// 			results, err := dataset.Search(location)
-
-// 			if err != nil {
-// 				return web.ErrorReq(err)
-// 			}
-
-// 			// sum the total number of samples involved
-// 			ret.Samples += len(dataset.Samples)
-
-// 			for _, mutation := range results.Mutations {
-// 				offset := mutation.Start - location.Start
-// 				sample := mutation.Sample
-
-// 				_, ok := sampleMap[offset][sample]
-
-// 				if !ok {
-// 					sampleMap[offset][sample] = struct{}{}
-// 				}
-
-// 			}
-
-// 			//ret.Info[dbi] = db.Info
-// 		}
-
-// 		// sort each pileup
-// 		for ci := range location.Len() {
-// 			if len(sampleMap[ci]) > 0 {
-// 				samples := make([]int, 0, len(sampleMap[ci]))
-
-// 				for sample := range sampleMap[ci] {
-// 					samples = append(samples, sample)
-// 				}
-
-// 				// sort the samples for ease of use
-// 				sort.Ints(samples)
-
-// 				ret.Mutations[ci] = append(ret.Mutations[ci], samples...)
-// 			}
-
-// 		}
-
-// 		web.MakeDataResp(c, "", ret)
-// 	})
-
-// 	//web.MakeDataResp(c, "", mutationdbcache.GetInstance().List())
-// }

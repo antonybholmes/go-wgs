@@ -159,37 +159,16 @@ func (variant *Variant) Clone() *Variant {
 
 // Converts a list of variants at a location into pileup format for plotting
 func GetPileup(location *dna.Location, datasets []string, variants []*Variant) (*PileupResults, error) {
-	// first lets fix deletions and insertions
-	// for _, datasetResults := range search.DatasetResults {
-	// 	for _, mutation := range datasetResults.Variants {
-	// 		// change for sorting purposes so that ins always comes last
-	// 		switch mutation.Type {
-	// 		case "INS":
-	// 			mutation.Type = "2:INS"
-	// 			// modify the output so that is begins with a caret to indicate
-	// 			// an insertion
-	// 			mutation.Tum = fmt.Sprintf("^%s", mutation.Tum)
-	// 		case "DEL":
-	// 			mutation.Type = "3:DEL"
-	// 		default:
-	// 			mutation.Type = "1:SNV"
-	// 		}
-	// 	}
-	// }
-
 	start := location.Start()
 	end := location.End()
-
-	// put together by position, type, tum
-
-	//yMap := make(map[int]int)
-	//pileupMap := make(map[int]map[string]map[string][]*Variant)
 
 	// init pileups
 	pileups := make([]*PileupLocation, location.Len())
 
 	for i := range location.Len() {
-		pileups[i] = &PileupLocation{Start: location.Start() + i, Index: i, Variants: make([]*Variant, 0, 100)}
+		pileups[i] = &PileupLocation{Start: location.Start() + i,
+			Index:    i,
+			Variants: make([]*Variant, 0, 100)}
 	}
 
 	y := -1
@@ -275,62 +254,10 @@ func GetPileup(location *dna.Location, datasets []string, variants []*Variant) (
 		}
 	}
 
-	// init pileup
-	// pileup := make([][]*Variant, location.Len())
-
-	// for i := range location.Len() {
-	// 	pileup[i] = []*Variant{}
-	// }
-
-	// // get sorted start positions
-	// starts := make([]int, 0, len(pileupMap))
-
-	// for start := range pileupMap {
-	// 	starts = append(starts, start)
-	// }
-
-	// slices.Sort(starts)
-
-	// // assemble pileups on each start location
-	// for _, start := range starts {
-	// 	// sort variant types
-	// 	variantTypes := make([]string, 0, len(pileupMap[start]))
-
-	// 	for variantType := range pileupMap[start] {
-	// 		variantTypes = append(variantTypes, variantType)
-	// 	}
-
-	// 	sort.Strings(variantTypes)
-
-	// 	for _, variantType := range variantTypes {
-	// 		// sort variant change
-	// 		tumors := make([]string, 0, len(pileupMap[start][variantType]))
-
-	// 		for tumor := range pileupMap[start][variantType] {
-	// 			tumors = append(tumors, tumor)
-	// 		}
-
-	// 		sort.Strings(tumors)
-
-	// 		for _, tumor := range tumors {
-	// 			mutations := pileupMap[start][variantType][tumor]
-
-	// 			for _, mutation := range mutations {
-	// 				offset := start - location.Start()
-
-	// 				pileup[offset] = append(pileup[offset], mutation)
-	// 			}
-	// 		}
-	// 	}
-	// }
-
-	// // extract the datasets on which dataframe we are using
-
-	// // for _, results := range search.DatasetResults {
-	// // 	datasets.Add(results.Dataset)
-	// // }
-
-	return &PileupResults{Location: location, Datasets: datasets, Pileup: filtered}, nil
+	return &PileupResults{Location: location,
+			Datasets: datasets,
+			Pileup:   filtered},
+		nil
 }
 
 func nextYSlot(pileup *PileupLocation) (*PileupLocation, int) {
@@ -350,59 +277,5 @@ func addToPileup(
 
 	pileup.Variants = append(pileup.Variants, variant)
 
-	// _, ok = (*pileupMap)[start]
-
-	// if !ok {
-	// 	(*pileupMap)[start] = make(map[string]map[string][]*Variant)
-	// }
-
-	// _, ok = (*pileupMap)[start][variant.Type]
-
-	// if !ok {
-	// 	(*pileupMap)[start][variant.Type] = make(map[string][]*Variant)
-	// }
-
-	// _, ok = (*pileupMap)[start][variant.Type][variant.Tum]
-
-	// if !ok {
-	// 	(*pileupMap)[start][variant.Type][variant.Tum] = make([]*Variant, 0, 100)
-	// }
-
-	// (*pileupMap)[start][variant.Type][variant.Tum] = append((*pileupMap)[start][variant.Type][variant.Tum], variant)
-
 	return pileup
 }
-
-// func rowsToMutations(rows *sql.Rows) ([]*Mutation, error) {
-
-// 	mutations := make([]*Mutation, 0, 100)
-
-// 	defer rows.Close()
-
-// 	for rows.Next() {
-// 		var mutation Mutation
-
-// 		err := rows.Scan(
-// 			&mutation.Sample,
-// 			&mutation.Chr,
-// 			&mutation.Start,
-// 			&mutation.End,
-// 			&mutation.Ref,
-// 			&mutation.Tum,
-// 			&mutation.Alt,
-// 			&mutation.Depth,
-// 			&mutation.Type,
-// 			&mutation.Vaf,
-// 		)
-
-// 		if err != nil {
-// 			fmt.Println(err)
-// 		}
-
-// 		mutations = append(mutations, &mutation)
-// 	}
-
-// 	log.Debug().Msgf("all the muts %d", len(mutations))
-
-// 	return mutations, nil
-// }
