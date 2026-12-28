@@ -5,7 +5,7 @@ import (
 
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-wgs/db"
@@ -93,7 +93,7 @@ func VariantsRoute(c *gin.Context) {
 func searchRoute(c *gin.Context, mode string) {
 	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 
-		log.Debug().Msgf("search route called with mode %v", c.Params)
+		env.Debug().Msgf("search route called with mode %v", c.Params)
 
 		assembly := c.Param("assembly")
 
@@ -109,7 +109,7 @@ func searchRoute(c *gin.Context, mode string) {
 			return
 		}
 
-		log.Debug().Msgf("assembly %s", assembly)
+		env.Debug().Msgf("assembly %s", assembly)
 
 		params, err := ParseParamsFromPost(c)
 
