@@ -229,7 +229,7 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 	// here only datasets with permissions are collated
 	namedArgs := []any{sql.Named("assembly", assembly)}
 
-	query, err := sqlite.MakePermissionsSql(DatasetsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(DatasetsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -303,7 +303,7 @@ func Search(assembly string,
 		sql.Named("end", location.End()),
 		sql.Named("limit", wgs.MaxVariants)}
 
-	query, err := sqlite.MakePermissionsSql(FindVariantsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(FindVariantsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -388,7 +388,7 @@ func MAF(assembly string,
 
 	namedArgs := []any{}
 
-	query, err := sqlite.MakePermissionsSql(SampleCountSql, isAdmin, user.Permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(SampleCountSql, user.Permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -406,7 +406,7 @@ func MAF(assembly string,
 		sql.Named("end", location.End()),
 		sql.Named("limit", wgs.MaxVariants)}
 
-	query, err = sqlite.MakePermissionsSql(MAFSql, isAdmin, user.Permissions, &namedArgs)
+	query, err = sqlite.MakePermissionsSql(MAFSql, user.Permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
