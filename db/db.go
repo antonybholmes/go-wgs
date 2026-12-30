@@ -195,7 +195,10 @@ func NewWGSDB(file string) *WGSDB {
 		db: sys.Must(sql.Open(db.Sqlite3DB, file+db.SqliteDSN))}
 }
 
-func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Dataset, error) {
+func Datasets(assembly string, user *users.User) ([]*wgs.Dataset, error) {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
+
 	rows, err := instance.db.Query(DatasetSamplesAndVariantsSql)
 
 	if err != nil {
@@ -294,8 +297,9 @@ func Datasets(assembly string, isAdmin bool, permissions []string) ([]*wgs.Datas
 func Search(assembly string,
 	location *dna.Location,
 	datasetIds []string,
-	isAdmin bool,
-	permissions []string) ([]*wgs.Variant, error) {
+	user *users.User) ([]*wgs.Variant, error) {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{
 		sql.Named("chr", location.Chr()),
@@ -311,7 +315,6 @@ func Search(assembly string,
 	query = MakeInDatasetsSql(query, datasetIds, &namedArgs)
 
 	rows, err := instance.db.Query(query, namedArgs...)
-
 	if err != nil {
 		return nil, err
 	}
@@ -383,12 +386,13 @@ func Search(assembly string,
 func MAF(assembly string,
 	location *dna.Location,
 	datasetIds []string,
-	isAdmin bool,
-	user *users.AuthUserJWTClaims) (*wgs.MAFResults, error) {
+	user *users.User) (*wgs.MAFResults, error) {
+	isAdmin := users.UserIsAdmin(user.AccessControl)
+	permissions := users.UserPermissions(user.AccessControl)
 
 	namedArgs := []any{}
 
-	query, err := sqlite.MakePermissionsSql(SampleCountSql, user.Permissions, isAdmin, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(SampleCountSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -406,7 +410,7 @@ func MAF(assembly string,
 		sql.Named("end", location.End()),
 		sql.Named("limit", wgs.MaxVariants)}
 
-	query, err = sqlite.MakePermissionsSql(MAFSql, user.Permissions, isAdmin, &namedArgs)
+	query, err = sqlite.MakePermissionsSql(MAFSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}

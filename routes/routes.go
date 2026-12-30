@@ -6,8 +6,7 @@ import (
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
 	"github.com/antonybholmes/go-sys/env"
-	"github.com/antonybholmes/go-users"
-	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/session"
 	"github.com/antonybholmes/go-wgs/db"
 
 	"github.com/antonybholmes/go-web"
@@ -57,29 +56,32 @@ func ParseParamsFromPost(c *gin.Context) (*MutationParams, error) {
 }
 
 func VariantDatasetsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		assembly := c.Param("assembly")
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if assembly == "" {
-			web.BadReqResp(c, errors.New("assembly is required"))
-			return
-		}
+	assembly := c.Param("assembly")
 
-		assembly, err := genome.NormalizeAssembly(assembly)
-		if err != nil {
-			web.BadReqResp(c, err)
-			return
-		}
+	if assembly == "" {
+		web.BadReqResp(c, errors.New("assembly is required"))
+		return
+	}
 
-		datasets, err := db.Datasets(assembly, isAdmin, user.Permissions)
+	assembly, err = genome.NormalizeAssembly(assembly)
+	if err != nil {
+		web.BadReqResp(c, err)
+		return
+	}
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	datasets, err := db.Datasets(assembly, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		web.MakeDataResp(c, "", datasets)
-	})
+	web.MakeDataResp(c, "", datasets)
 }
 
 func PileupRoute(c *gin.Context) {
@@ -91,93 +93,98 @@ func VariantsRoute(c *gin.Context) {
 }
 
 func searchRoute(c *gin.Context, mode string) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		env.Debug().Msgf("search route called with mode %v", c.Params)
+	env.Debug().Msgf("search route called with mode %v", c.Params)
 
-		assembly := c.Param("assembly")
+	assembly := c.Param("assembly")
 
-		if assembly == "" {
-			web.BadReqResp(c, errors.New("assembly is required"))
-			return
+	if assembly == "" {
+		web.BadReqResp(c, errors.New("assembly is required"))
+		return
+	}
+
+	assembly, err = genome.NormalizeAssembly(assembly)
+	if err != nil {
+		web.BadReqResp(c, err)
+		return
+	}
+
+	env.Debug().Msgf("assembly %s", assembly)
+
+	params, err := ParseParamsFromPost(c)
+	if err != nil {
+		web.BadReqResp(c, err)
+		return
+	}
+
+	location := params.Locations[0]
+
+	variants, err := db.Search(assembly,
+		location,
+		params.Datasets,
+		validator.User)
+
+	if err != nil {
+		web.InternalErrorResp(c, err)
+		return
+	}
+
+	if mode == "variants" {
+		results := wgs.VariantSearchResults{
+			Location: location,
+			Variants: variants,
+			Datasets: params.Datasets,
+			//DatasetResults: make([]*DatasetResults, 0, 100)
 		}
 
-		assembly, err := genome.NormalizeAssembly(assembly)
+		web.MakeDataResp(c, "", results)
+		return
+	}
 
-		if err != nil {
-			web.BadReqResp(c, err)
-			return
-		}
+	pileup, err := wgs.GetPileup(location, params.Datasets, variants)
 
-		env.Debug().Msgf("assembly %s", assembly)
+	if err != nil {
+		web.InternalErrorResp(c, err)
+		return
+	}
 
-		params, err := ParseParamsFromPost(c)
+	web.MakeDataResp(c, "", pileup)
 
-		if err != nil {
-			web.BadReqResp(c, err)
-			return
-		}
-
-		location := params.Locations[0]
-
-		variants, err := db.Search(assembly,
-			location,
-			params.Datasets,
-			isAdmin,
-			user.Permissions)
-
-		if err != nil {
-			web.InternalErrorResp(c, err)
-			return
-		}
-
-		if mode == "variants" {
-			results := wgs.VariantSearchResults{
-				Location: location,
-				Variants: variants,
-				Datasets: params.Datasets,
-				//DatasetResults: make([]*DatasetResults, 0, 100)
-			}
-
-			web.MakeDataResp(c, "", results)
-			return
-		}
-
-		pileup, err := wgs.GetPileup(location, params.Datasets, variants)
-
-		if err != nil {
-			web.InternalErrorResp(c, err)
-			return
-		}
-
-		web.MakeDataResp(c, "", pileup)
-	})
 }
 
 func MAFRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		assembly := c.Query("assembly")
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		params, err := ParseParamsFromPost(c)
+	assembly := c.Query("assembly")
 
-		if err != nil {
-			web.BadReqResp(c, err)
-			return
-		}
+	params, err := ParseParamsFromPost(c)
 
-		location := params.Locations[0]
+	if err != nil {
+		web.BadReqResp(c, err)
+		return
+	}
 
-		mafResults, err := db.MAF(assembly,
-			location,
-			params.Datasets,
-			isAdmin,
-			user)
+	location := params.Locations[0]
 
-		if err != nil {
-			web.InternalErrorResp(c, err)
-			return
-		}
+	mafResults, err := db.MAF(assembly,
+		location,
+		params.Datasets,
+		validator.User)
 
-		web.MakeDataResp(c, "", mafResults)
-	})
+	if err != nil {
+		web.InternalErrorResp(c, err)
+		return
+	}
+
+	web.MakeDataResp(c, "", mafResults)
+
 }
